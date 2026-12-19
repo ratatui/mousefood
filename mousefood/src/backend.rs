@@ -657,6 +657,22 @@ mod tests {
         display0()
     }
 
+    #[rstest]
+    fn window_size_reports_pixels_and_floored_columns_rows(mut display0: MockDisplay<Rgb888>) {
+        let config = EmbeddedBackendConfig {
+            font_regular: embedded_graphics::mono_font::ascii::FONT_5X7,
+            ..Default::default()
+        };
+        let mut backend = EmbeddedBackend::new(&mut display0, config);
+
+        let window_size = ratatui_core::backend::Backend::window_size(&mut backend).unwrap();
+        let size = ratatui_core::backend::Backend::size(&backend).unwrap();
+
+        assert_eq!(window_size.pixels, layout::Size::new(64, 64));
+        assert_eq!(window_size.columns_rows, layout::Size::new(12, 9));
+        assert_eq!(size, window_size.columns_rows);
+    }
+
     /// Every quadrant pattern, at even and odd cell sizes, covers each pixel exactly once with
     /// the quadrant's foreground or background.
     #[rstest]
